@@ -32,21 +32,33 @@ export const Route = createFileRoute("/")({
 });
 
 function Inicio() {
+  const [pesquisa, setPesquisa] = useState("");
   const { data: fornecedores = [], isLoading } = useQuery({
     queryKey: ["fornecedores"],
     queryFn: listarFornecedores,
   });
+  const normalizar = (texto: string) =>
+    texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT");
+  const termo = normalizar(pesquisa.trim());
+  const resultados = [...fornecedores]
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-PT", { sensitivity: "base" }))
+    .filter((f) => normalizar(f.nome).includes(termo));
 
   return (
     <Shell>
       <div className="p-8">
         <h1 className="text-2xl font-bold tracking-tight">Os seus fornecedores</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Escolha um fornecedor para ver as limpezas de cada mês.
-        </p>
+        <input
+          type="search"
+          aria-label="Pesquisar fornecedor"
+          value={pesquisa}
+          onChange={(e) => setPesquisa(e.target.value)}
+          placeholder="Pesquisar fornecedor…"
+          className="mt-4 w-full max-w-md rounded-lg border border-border bg-secondary px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/20"
+        />
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {fornecedores.map((f) => (
+          {resultados.map((f) => (
             <Cartao key={f.id} fornecedor={f} />
           ))}
 
@@ -54,6 +66,9 @@ function Inicio() {
             <p className="text-sm text-muted-foreground">
               Ainda não há fornecedores. Use “+ Novo Fornecedor” na barra lateral.
             </p>
+          )}
+          {!isLoading && fornecedores.length > 0 && resultados.length === 0 && (
+            <p className="text-sm text-muted-foreground">Sem resultados.</p>
           )}
         </div>
       </div>

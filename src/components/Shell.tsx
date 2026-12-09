@@ -1,6 +1,6 @@
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { criarFornecedor } from "@/lib/limpezas";
 import { useFornecedores } from "@/lib/dados";
 
@@ -18,15 +18,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const params = useParams({ strict: false }) as { id?: string };
   const [aAdicionar, setAAdicionar] = useState(false);
   const [nome, setNome] = useState("");
-  const [pesquisa, setPesquisa] = useState("");
 
   const { data: fornecedores = [] } = useFornecedores();
-
-  const resultados = useMemo(() => {
-    const t = pesquisa.trim().toLowerCase();
-    if (!t) return [];
-    return fornecedores.filter((f) => f.nome.toLowerCase().includes(t));
-  }, [fornecedores, pesquisa]);
 
   const novo = useMutation({
     mutationFn: () => criarFornecedor(nome.trim()),
@@ -52,32 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
 
         <div className="border-b border-border p-4">
-          <input
-            value={pesquisa}
-            onChange={(e) => setPesquisa(e.target.value)}
-            placeholder="Pesquisar fornecedor…"
-            className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/20"
-          />
-          {pesquisa.trim() && (
-            <div className="mt-2 space-y-1">
-              {resultados.map((f) => (
-                <Link
-                  key={f.id}
-                  to="/fornecedor/$id"
-                  params={{ id: f.id }}
-                  search={{ ano: undefined, mes: undefined }}
-                  onClick={() => setPesquisa("")}
-                  className="block rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                >
-                  {f.nome}
-                </Link>
-              ))}
-              {resultados.length === 0 && (
-                <p className="px-3 py-2 text-xs text-muted-foreground">Sem resultados.</p>
-              )}
-            </div>
-          )}
-          <div className="mt-3 space-y-1">
+          <div className="space-y-1">
             <Link
               to="/em-falta"
               className="block rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:bg-brand/10 data-[status=active]:font-medium data-[status=active]:text-brand"
