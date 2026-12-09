@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { Check, Loader2 } from "lucide-react";
 import { Shell } from "@/components/Shell";
+import { Button } from "@/components/ui/button";
+import { dadosLinha, type Linha } from "@/lib/dados";
 import {
   MESES,
   euro,
+  guardarLimpeza,
   listarLimpezasDoMes,
   listarTodosPredios,
 } from "@/lib/limpezas";
@@ -35,6 +39,22 @@ function EmFalta() {
   const hoje = new Date();
   const [ano, setAno] = useState(periodoPorDefeito().ano);
   const [mes, setMes] = useState(periodoPorDefeito().mes);
+  const queryClient = useQueryClient();
+  const marcar = useMutation({
+    mutationFn: (v: { linha: Linha; ano: number; mes: number }) =>
+      guardarLimpeza({
+        fornecedor_id: v.linha.predio.fornecedor_id,
+        ano: v.ano,
+        mes: v.mes,
+        ...dadosLinha(v.linha, { pago: true }),
+      }),
+    onSuccess: async (_, v) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["limpezas-mes", v.ano, v.mes] }),
+        queryClient.invalidateQueries({ queryKey: ["limpezas", v.linha.predio.fornecedor_id, v.ano] }),
+      ]);
+    },
+  });
 
   const { data: predios = [] } = useQuery({
     queryKey: ["predios-todos"],
@@ -54,6 +74,10 @@ function EmFalta() {
           valor: l ? l.valor : p.valor,
           pago: (l?.estado ?? "pendente") !== "pendente",
           pagamento: l?.pagamento ?? p.pagamento_padrao,
+          habitual: p.pagamento_padrao,
+          pagoEm: l?.pago_em ?? null,
+          lancadaEm: l?.lancada_em ?? null,
+          observacoes: l?.observacoes ?? "",
         };
       })
       .filter((l) => !l.pago);
@@ -120,6 +144,17 @@ function EmFalta() {
             </div>
           </div>
 
+          {marcar.isError && (
+            <p role="alert" className="mt-4 text-sm text-destructive">
+              Não foi possível guardar o pagamento. Tente novamente.
+            </p>
+          )}
+          {marcar.isSuccess && (
+            <p role="status" className="mt-4 text-sm text-muted-foreground print:hidden">
+              Pagamento guardado. O prédio foi retirado da lista em falta.
+            </p>
+          )}
+
           {grupos.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
               Não há pagamentos em falta neste mês.
@@ -131,6 +166,7 @@ function EmFalta() {
                   <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
                     {nome}
                   </h2>
+                  <div className="overflow-x-auto">
                   <table className="mt-2 w-full text-left text-sm">
                     <thead className="border-b border-border text-xs uppercase text-muted-foreground">
                       <tr>
@@ -138,6 +174,7 @@ function EmFalta() {
                         <th className="py-2">Morada</th>
                         <th className="py-2">Pagamento habitual</th>
                         <th className="py-2 text-right">Valor</th>
+                        <th className="py-2 text-right print:hidden">Pagamento</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -153,6 +190,19 @@ function EmFalta() {
                               : "Numerário"}
                           </td>
                           <td className="py-2 text-right font-semibold">{euro(l.valor)}</td>
+                          <td className="py-2 pl-3 text-right print:hidden">
+                            <Button
+                              size="sm"
+                              disabled={marcar.isPending}
+                              aria-label={`Marcar pago — ${l.predio.codigo} — ${l.predio.morada}`}
+                              onClick={() => marcar.mutate({ linha: l, ano, mes })}
+                            >
+                              {marcar.isPending && marcar.variables.linha.predio.id === l.predio.id
+                                ? <Loader2 className="animate-spin" />
+                                : <Check />}
+                              Marcar pago
+                            </Button>
+                          </td>
                         </tr>
                       ))}
                       <tr>
@@ -162,9 +212,11 @@ function EmFalta() {
                         <td className="py-2 text-right font-semibold">
                           {euro(linhas.reduce((s, l) => s + l.valor, 0))}
                         </td>
+                        <td className="print:hidden" />
                       </tr>
                     </tbody>
                   </table>
+                  </div>
                 </div>
               ))}
               <p className="mt-6 border-t border-border pt-3 text-right text-base font-bold">
