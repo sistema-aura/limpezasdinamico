@@ -25,6 +25,7 @@ export type Database = {
           updated_at: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           ano: number
           ate_mes?: number
@@ -63,6 +64,7 @@ export type Database = {
           lancada_em: string
           mes: number
         }
+        ComputedFields: never
         Insert: {
           ano: number
           fornecedor_id: string
@@ -97,6 +99,7 @@ export type Database = {
           updated_at: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           ano: number
           created_at?: string
@@ -131,6 +134,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -158,6 +162,7 @@ export type Database = {
           predio_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           ano: number
           created_at?: string
@@ -211,6 +216,7 @@ export type Database = {
           mes: number
           texto: string
         }
+        ComputedFields: never
         Insert: {
           ano: number
           fornecedor_id: string
@@ -246,6 +252,7 @@ export type Database = {
           pagamento_padrao: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           codigo?: string
