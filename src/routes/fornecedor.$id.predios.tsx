@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ESTADO_CLASSE, useDadosFornecedor } from "@/lib/dados";
 import { usePeriodo } from "./fornecedor.$id";
 import {
@@ -32,7 +34,7 @@ function Predios() {
   const { id } = Route.useParams();
   const { ano, mes } = usePeriodo();
   const queryClient = useQueryClient();
-  const { predios } = useDadosFornecedor(id, ano, mes);
+  const { predios, fornecedor } = useDadosFornecedor(id, ano, mes);
 
   const [codigo, setCodigo] = useState("");
   const [morada, setMorada] = useState("");
@@ -72,12 +74,19 @@ function Predios() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-lg font-bold">Prédios — {fornecedor?.nome ?? "Fornecedor"}</h1>
+        <Button type="button" variant="outline" onClick={() => window.print()} className="print:hidden">
+          <Printer aria-hidden="true" />
+          Imprimir / PDF
+        </Button>
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (morada.trim()) adicionar.mutate();
         }}
-        className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-card p-4 shadow-sm"
+        className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-card p-4 shadow-sm print:hidden"
       >
         <div className="min-w-[120px] flex-1">
           <label className="ml-1 text-[10px] font-bold uppercase text-muted-foreground">
@@ -140,24 +149,24 @@ function Predios() {
             Valor base total: <span className="font-bold text-foreground">{euro(predios.reduce((s, p) => s + (p.valor || 0), 0))}</span>
           </p>
         </div>
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-secondary font-medium text-muted-foreground">
               <tr>
-                <th className="px-6 py-4">Cód</th>
+                <th className="px-6 py-4">Código</th>
                 <th className="px-6 py-4">Morada</th>
-                <th className="px-6 py-4 text-right">Valor base</th>
-                <th className="px-6 py-4">Pagamento habitual</th>
-                <th className="px-6 py-4"></th>
+                <th className="px-6 py-4 text-right">Valor (€)</th>
+                <th className="px-6 py-4 print:hidden">Pagamento habitual</th>
+                <th className="px-6 py-4 print:hidden"></th>
               </tr>
             </thead>
           <tbody className="divide-y divide-border">
             {predios.map((p) => (
-              <tr key={p.id} className="group hover:bg-secondary/40">
+              <tr key={p.id} className="group hover:bg-secondary/40 print:break-inside-avoid">
                 <td className="px-6 py-4 font-bold text-muted-foreground">{p.codigo}</td>
                 <td className="px-6 py-4 font-medium">{p.morada}</td>
                 <td className="px-6 py-4 text-right font-semibold">{euro(p.valor)}</td>
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 print:hidden">
                   <select
                     value={p.pagamento_padrao}
                     onChange={(e) =>
@@ -172,7 +181,7 @@ function Predios() {
                     <option value="numerario">Numerário</option>
                   </select>
                 </td>
-                <td className="px-6 py-4 text-right opacity-0 group-hover:opacity-100">
+                <td className="px-6 py-4 text-right opacity-0 group-hover:opacity-100 print:hidden">
                   <button
                     onClick={() => apagar.mutate(p.id)}
                     className="cursor-pointer text-muted-foreground hover:text-destructive"
