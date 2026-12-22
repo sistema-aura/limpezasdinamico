@@ -73,7 +73,7 @@ function Predios() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="predios-impressao space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-bold">Prédios — {fornecedor?.nome ?? "Fornecedor"}</h1>
         <Button type="button" variant="outline" onClick={() => window.print()} className="print:hidden">
@@ -81,6 +81,9 @@ function Predios() {
           Imprimir / PDF
         </Button>
       </div>
+      <p className="text-xs text-muted-foreground print:hidden">
+        Para imprimir sem o endereço do site, desative “Cabeçalhos e rodapés” nas opções de impressão.
+      </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();

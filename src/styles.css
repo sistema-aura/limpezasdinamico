@@ -162,3 +162,47 @@
     color: var(--color-foreground);
   }
 }
+
+@page predios {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  body:has(.predios-impressao) {
+    page: predios;
+    background: var(--card);
+  }
+
+  body:has(.predios-impressao) #root,
+  body:has(.predios-impressao) main,
+  body:has(.predios-impressao) main > div,
+  body:has(.predios-impressao) .min-h-screen {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  body:has(.predios-impressao) main > div {
+    padding: 0;
+  }
+
+  .predios-impressao > :not(:last-child) {
+    margin-bottom: 8px;
+  }
+
+  .predios-impressao h1 {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .predios-impressao p,
+  .predios-impressao table {
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  .predios-impressao th,
+  .predios-impressao td {
+    padding: 5px 8px;
+  }
+}
